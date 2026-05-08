@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Default values for openshell-web
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/nvidia/openshell/web
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a ServiceAccount should be created.
+  create: true
+  # Annotations to add to the service account.
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template.
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 3001
+  healthPort: 3002
+
+# Gateway connection settings
+gateway:
+  # gRPC endpoint of the OpenShell gateway.
+  endpoint: "https://openshell.openshell.svc.cluster.local:8080"
+  # Skip TLS verification when connecting to the gateway.
+  insecure: false
+  # Paths to TLS assets (mounted from Kubernetes secrets).
+  # When set, the corresponding secret is mounted into the pod.
+  tlsCa: ""
+  tlsCert: ""
+  tlsKey: ""
+
+# Names of Kubernetes Secrets containing gateway TLS material.
+# Only used when gateway.tls* paths are set.
+gatewayTls:
+  caSecretName: ""
+  clientSecretName: ""
+
+# Log level for the web console server.
+logLevel: info
+
+probes:
+  startup:
+    periodSeconds: 2
+    timeoutSeconds: 1
+    failureThreshold: 30
+  liveness:
+    periodSeconds: 5
+    timeoutSeconds: 1
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 2
+    timeoutSeconds: 1
+    failureThreshold: 3
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: openshell-web.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: openshell-web-tls
+  #    hosts:
+  #      - openshell-web.local
+
+# OpenShift Route (alternative to Ingress).
+route:
+  enabled: false
+  host: ""
+
+# OpenShift OAuth Proxy sidecar.
+# When enabled, all traffic goes through the OAuth proxy which
+# authenticates users via OpenShift's built-in OAuth server.
+oauthProxy:
+  enabled: false
+  image: openshift/oauth-proxy:latest
+  port: 8443
+  # Base64-encoded 16-byte random cookie secret.
+  # Generate with: python3 -c 'import os,base64; print(base64.b64encode(os.urandom(16)).decode())'
+  # If empty, a random secret is generated via a Kubernetes Secret template.
+  cookieSecret: ""

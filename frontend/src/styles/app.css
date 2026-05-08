@@ -1,0 +1,278 @@
+/* ── Red Hat / OpenShell branded overrides ────────────────────────────────── */
+
+:root {
+  --os-red: #ee0000;
+  --os-dark-red: #cc0000;
+  --os-red-light: #ff4d4d;
+  --os-dark-bg: #151515;
+  --os-dark-card: #1e1e1e;
+  --os-dark-border: #333;
+  --os-sidebar-bg: #1a1a1a;
+  --os-text-primary: #e0e0e0;
+  --os-text-secondary: #a0a0a0;
+  --os-accent-blue: #0066cc;
+  --os-accent-green: #3e8635;
+  --os-accent-orange: #f0ab00;
+}
+
+/* ── Page background ──────────────────────────────────────────────────────── */
+
+body {
+  margin: 0;
+  background-color: var(--os-dark-bg);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.pf-v5-c-page {
+  --pf-v5-c-page--BackgroundColor: var(--os-dark-bg);
+}
+
+/* ── Masthead ─────────────────────────────────────────────────────────────── */
+
+.pf-v5-c-masthead {
+  --pf-v5-c-masthead--BackgroundColor: #0d0d0d;
+  border-bottom: 2px solid var(--os-red);
+}
+
+.openshell-brand-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.02em;
+  margin-left: 0.5rem;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────────────── */
+
+.pf-v5-c-page__sidebar {
+  --pf-v5-c-page__sidebar--BackgroundColor: var(--os-sidebar-bg);
+}
+
+.pf-v5-c-nav__link {
+  color: var(--os-text-primary) !important;
+  transition: background-color 0.15s ease, border-left-color 0.15s ease;
+}
+
+.pf-v5-c-nav__link:hover {
+  background-color: rgba(238, 0, 0, 0.08) !important;
+}
+
+.pf-v5-c-nav__item.pf-m-current > .pf-v5-c-nav__link,
+.pf-v5-c-nav__link.pf-m-current {
+  background-color: rgba(238, 0, 0, 0.12) !important;
+  border-left: 3px solid var(--os-red) !important;
+  color: #fff !important;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+
+.pf-v5-c-card {
+  --pf-v5-c-card--BackgroundColor: var(--os-dark-card);
+  border: 1px solid var(--os-dark-border);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.pf-v5-c-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+/* ── Template cards ───────────────────────────────────────────────────────── */
+
+.os-template-card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.os-template-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--os-red);
+}
+
+.os-template-card--base::before {
+  background: var(--os-accent-blue);
+}
+
+.os-template-card--openclaw::before {
+  background: var(--os-red);
+}
+
+.os-template-card--openclaw-nvidia::before {
+  background: var(--os-accent-green);
+}
+
+.os-template-card--droid::before {
+  background: var(--os-accent-orange);
+}
+
+.os-template-card--gemini::before {
+  background: #8b5cf6;
+}
+
+.os-template-card--ollama::before {
+  background: #06b6d4;
+}
+
+.os-template-card .pf-v5-c-card__title {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.os-template-card .pf-v5-c-card__body {
+  color: var(--os-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* ── Status badges ────────────────────────────────────────────────────────── */
+
+.os-status-badge--provisioning {
+  --pf-v5-c-label--BackgroundColor: #004080;
+}
+
+.os-status-badge--ready {
+  --pf-v5-c-label--BackgroundColor: #1e4620;
+}
+
+.os-status-badge--error {
+  --pf-v5-c-label--BackgroundColor: #7d1007;
+}
+
+.os-status-badge--deleting {
+  --pf-v5-c-label--BackgroundColor: #795600;
+}
+
+.os-status-badge--unknown {
+  --pf-v5-c-label--BackgroundColor: #444;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+
+.pf-v5-c-table {
+  --pf-v5-c-table--BackgroundColor: var(--os-dark-card);
+}
+
+/* ── Dashboard gallery ────────────────────────────────────────────────────── */
+
+.os-dashboard-gallery {
+  padding: 1.5rem;
+}
+
+.os-dashboard-gallery .pf-v5-c-card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Log viewer ───────────────────────────────────────────────────────────── */
+
+.os-log-line--debug {
+  color: #888;
+}
+
+.os-log-line--info {
+  color: #e0e0e0;
+}
+
+.os-log-line--warn {
+  color: var(--os-accent-orange);
+}
+
+.os-log-line--error {
+  color: #ef4444;
+}
+
+.os-log-line--fatal {
+  color: #ff0000;
+  font-weight: bold;
+}
+
+/* ── Terminal ─────────────────────────────────────────────────────────────── */
+
+.os-terminal-container {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  background: #000;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+/* ── YAML Editor ──────────────────────────────────────────────────────────── */
+
+.os-yaml-editor {
+  border: 1px solid var(--os-dark-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* ── Draft cards ──────────────────────────────────────────────────────────── */
+
+.os-draft-card {
+  border-left: 4px solid var(--os-accent-blue);
+  margin-bottom: 1rem;
+}
+
+.os-draft-card--approved {
+  border-left-color: var(--os-accent-green);
+}
+
+.os-draft-card--rejected {
+  border-left-color: #ef4444;
+}
+
+.os-draft-card .os-security-notes {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 4px;
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+/* ── Doctor checks ────────────────────────────────────────────────────────── */
+
+.os-doctor-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--os-dark-border);
+}
+
+.os-doctor-item:last-child {
+  border-bottom: none;
+}
+
+.os-doctor-icon--pass {
+  color: var(--os-accent-green);
+}
+
+.os-doctor-icon--fail {
+  color: #ef4444;
+}
+
+/* ── Misc ─────────────────────────────────────────────────────────────────── */
+
+.os-page-section {
+  padding: 1.5rem;
+}
+
+.os-breadcrumb {
+  margin-bottom: 1rem;
+}
+
+.os-empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--os-text-secondary);
+}

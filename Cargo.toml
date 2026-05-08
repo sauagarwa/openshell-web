@@ -1,0 +1,34 @@
+[package]
+name = "openshell-web"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+description = "Web console for OpenShell sandbox management"
+
+[[bin]]
+name = "openshell-web"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "fs"] }
+tonic = { version = "0.12", features = ["channel", "tls", "transport"] }
+prost = "0.13"
+prost-types = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tokio-stream = "0.1"
+futures = "0.3"
+bytes = "1"
+uuid = { version = "1", features = ["v4"] }
+thiserror = "2"
+clap = { version = "4", features = ["derive", "env"] }
+hyper = { version = "1", features = ["full"] }
+http = "1"
+
+[build-dependencies]
+tonic-build = "0.12"

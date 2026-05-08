@@ -1,0 +1,30 @@
+image:
+  repository: image-registry.openshift-image-registry.svc:5000/openshell/openshell-web
+  pullPolicy: Always
+  tag: "latest"
+
+gateway:
+  endpoint: "http://openshell.openshell.svc.cluster.local:8080"
+  insecure: "true"
+
+podSecurityContext:
+  fsGroup: null
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: null
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+route:
+  enabled: true
+  host: ""
+
+ingress:
+  enabled: false
+
+oauthProxy:
+  enabled: true
+  image: image-registry.openshift-image-registry.svc:5000/openshift/oauth-proxy:v4.4

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openshell-web.fullname" . }}
+  labels:
+    {{- include "openshell-web.labels" . | nindent 4 }}
+data:
+  OPENSHELL_WEB_GATEWAY_ENDPOINT: {{ .Values.gateway.endpoint | quote }}
+  OPENSHELL_WEB_GATEWAY_INSECURE: {{ .Values.gateway.insecure | quote }}
+  OPENSHELL_WEB_LOG_LEVEL: {{ .Values.logLevel | quote }}

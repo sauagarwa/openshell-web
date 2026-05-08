@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+{{- if .Values.route.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "openshell-web.fullname" . }}
+  labels:
+    {{- include "openshell-web.labels" . | nindent 4 }}
+spec:
+  {{- if .Values.route.host }}
+  host: {{ .Values.route.host | quote }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "openshell-web.fullname" . }}
+    weight: 100
+  port:
+    {{- if .Values.oauthProxy.enabled }}
+    targetPort: proxy
+    {{- else }}
+    targetPort: http
+    {{- end }}
+  tls:
+    {{- if .Values.oauthProxy.enabled }}
+    termination: reencrypt
+    {{- else }}
+    termination: edge
+    {{- end }}
+    insecureEdgeTerminationPolicy: Redirect
+{{- end }}

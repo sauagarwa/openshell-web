@@ -1,0 +1,165 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openshell-web.fullname" . }}
+  labels:
+    {{- include "openshell-web.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "openshell-web.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "openshell-web.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openshell-web.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        {{- if .Values.oauthProxy.enabled }}
+        - name: oauth-proxy
+          image: {{ .Values.oauthProxy.image | quote }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.oauthProxy.port }}
+              name: public
+          args:
+            - --https-address=:{{ .Values.oauthProxy.port }}
+            - --provider=openshift
+            - --openshift-service-account={{ include "openshell-web.serviceAccountName" . }}
+            - --upstream=http://localhost:{{ .Values.service.port }}
+            - --tls-cert=/etc/tls/private/tls.crt
+            - --tls-key=/etc/tls/private/tls.key
+            - --cookie-secret=$(OAUTH_COOKIE_SECRET)
+          env:
+            - name: OAUTH_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "openshell-web.fullname" . }}-oauth
+                  key: cookie-secret
+          volumeMounts:
+            - mountPath: /etc/tls/private
+              name: proxy-tls
+              readOnly: true
+        {{- end }}
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: {{ include "openshell-web.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --gateway-endpoint
+            - $(OPENSHELL_WEB_GATEWAY_ENDPOINT)
+            - --port
+            - {{ .Values.service.port | quote }}
+            - --health-port
+            - {{ .Values.service.healthPort | quote }}
+            - --static-dir
+            - /app/frontend/dist
+            {{- if .Values.gateway.insecure }}
+            - --gateway-insecure
+            {{- end }}
+            {{- if .Values.gateway.tlsCa }}
+            - --gateway-tls-ca
+            - {{ .Values.gateway.tlsCa }}
+            {{- end }}
+            {{- if .Values.gateway.tlsCert }}
+            - --gateway-tls-cert
+            - {{ .Values.gateway.tlsCert }}
+            {{- end }}
+            {{- if .Values.gateway.tlsKey }}
+            - --gateway-tls-key
+            - {{ .Values.gateway.tlsKey }}
+            {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openshell-web.fullname" . }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+            - name: health
+              containerPort: {{ .Values.service.healthPort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if or .Values.gatewayTls.caSecretName .Values.gatewayTls.clientSecretName }}
+          volumeMounts:
+            {{- if .Values.gatewayTls.caSecretName }}
+            - name: gateway-tls-ca
+              mountPath: /etc/openshell-web/tls/ca
+              readOnly: true
+            {{- end }}
+            {{- if .Values.gatewayTls.clientSecretName }}
+            - name: gateway-tls-client
+              mountPath: /etc/openshell-web/tls/client
+              readOnly: true
+            {{- end }}
+          {{- end }}
+      {{- if or .Values.oauthProxy.enabled .Values.gatewayTls.caSecretName .Values.gatewayTls.clientSecretName }}
+      volumes:
+        {{- if .Values.oauthProxy.enabled }}
+        - name: proxy-tls
+          secret:
+            secretName: {{ include "openshell-web.fullname" . }}-tls
+        {{- end }}
+        {{- if .Values.gatewayTls.caSecretName }}
+        - name: gateway-tls-ca
+          secret:
+            secretName: {{ .Values.gatewayTls.caSecretName }}
+        {{- end }}
+        {{- if .Values.gatewayTls.clientSecretName }}
+        - name: gateway-tls-client
+          secret:
+            secretName: {{ .Values.gatewayTls.clientSecretName }}
+        {{- end }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
